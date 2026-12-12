@@ -41,7 +41,7 @@ export default function Gacha() {
   const [all, setAll] = useState<number | null>(null);
   const [myNo, setMyNo] = useState({ me: 0, all: 0 });
   const [share, setShare] = useState<{ title: string; text: string; url: string } | null>(null);
-  const [copied, setCopied] = useState(false);
+  const shareImg = useRef<File | null>(null);
   const next = useRef<Promise<Spin> | null>(null);
   const recent = useRef<string[]>([]);
   const panel = useRef<HTMLDivElement>(null);
@@ -125,6 +125,12 @@ export default function Gacha() {
       const r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const d = await r.json();
       setShare({ title, text, url: d.url });
+      // スマホでXに画像つきで投稿できるよう、シェア画像を先に取得しておく
+      shareImg.current = null;
+      fetch(`/api/og/${d.id}`)
+        .then((x) => (x.ok ? x.blob() : null))
+        .then((b) => { if (b) shareImg.current = new File([b], 'oshikatu-gacha.png', { type: 'image/png' }); })
+        .catch(() => {});
     } catch {}
   }
 
@@ -153,21 +159,22 @@ export default function Gacha() {
     makeShare({ type: 'quiz', hints: shown, color: cur.hints.color }, '友達に出題（答えは載りません）', text);
   }
 
-  async function copy() {
+  // スマホ：画像つきで共有シートを開く（Xを選ぶと画像と文章がそのまま入る）
+  // PC：Xの投稿画面を開く（リンクから人物名入りの画像カードが表示される）
+  async function postX(e: React.MouseEvent) {
     if (!share) return;
-    try {
-      await navigator.clipboard.writeText(share.text + (share.url ? `\n${share.url}` : ''));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {}
+    const f = shareImg.current;
+    const mobile = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+    if (mobile && f && navigator.canShare?.({ files: [f] })) {
+      e.preventDefault();
+      try {
+        await navigator.share({ files: [f], text: share.text + (share.url ? `\n${share.url}` : '') });
+      } catch {}
+    }
   }
 
-  async function nativeShare() {
-    if (!share || !navigator.share) return;
-    try {
-      await navigator.share({ text: share.text, url: share.url || undefined });
-    } catch {}
-  }
+  const agentiUrl = (name: string) =>
+    `https://search.yahoo.co.jp/chat/s/n?q=${encodeURIComponent(name)}&s=free_text&a=&fr=top_header_tpaichat_pc&frtype=tpaichat`;
 
   const xUrl = share ? `https://x.com/intent/post?text=${encodeURIComponent(share.text)}${share.url ? `&url=${encodeURIComponent(share.url)}` : ''}` : '#';
   const color = cur?.hints.color || '#8b7cf6';
@@ -244,20 +251,18 @@ export default function Gacha() {
               </p>
             </div>
             <div className="cta">
-              {cur.person.c ? (
+              {cur.person.c && (
                 <>
                   <strong>{cur.person.n}のコンテンツがあります</strong>
                   <button className="btn primary">コンテンツを見る（準備中）</button>
                 </>
-              ) : (
-                <>
-                  <strong>もっと知りたくなったら</strong>
-                  <div className="row">
-                    <a className="btn" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(cur.person.label + ' 公式')}`} target="_blank" rel="noopener noreferrer">YouTubeで探す</a>
-                    <a className="btn" href={`https://open.spotify.com/search/${encodeURIComponent(cur.person.g || cur.person.n)}`} target="_blank" rel="noopener noreferrer">Spotifyで探す</a>
-                  </div>
-                </>
               )}
+              <strong>もっと知りたくなったら</strong>
+              <div className="row">
+                <a className="btn primary" href={agentiUrl(cur.person.n)} target="_blank" rel="noopener noreferrer">もっと知る</a>
+                <a className="btn" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(cur.person.label + ' 公式')}`} target="_blank" rel="noopener noreferrer">YouTubeで探す</a>
+                <a className="btn" href={`https://open.spotify.com/search/${encodeURIComponent(cur.person.g || cur.person.n)}`} target="_blank" rel="noopener noreferrer">Spotifyで探す</a>
+              </div>
             </div>
             {cur.hints.sources.length > 0 && (
               <div className="sources">
@@ -277,9 +282,7 @@ export default function Gacha() {
             <strong>{share.title}</strong>
             <pre>{share.text}{share.url ? `\n${share.url}` : '\n（シェア用リンクを作成中…）'}</pre>
             <div className="row">
-              <a className="btn dark" href={xUrl} target="_blank" rel="noopener noreferrer">Xでポスト</a>
-              <button className="btn" onClick={copy}>{copied ? 'コピーしました' : 'テキストをコピー'}</button>
-              {typeof navigator !== 'undefined' && 'share' in navigator && <button className="btn" onClick={nativeShare}>ほかのアプリで共有</button>}
+              <a className="btn dark" href={xUrl} target="_blank" rel="noopener noreferrer" onClick={postX} aria-disabled={!share.url}>Xでポスト</a>
             </div>
           </div>
         )}
