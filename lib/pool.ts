@@ -1,8 +1,8 @@
-import raw from '@/data/pool.json';
+import { ENTRIES } from './hints';
 import { kvSmembers } from './redis';
 
 export type Person = { n: string; g: string };
-export const POOL: Person[] = (raw as [string, string][]).map(([n, g]) => ({ n, g }));
+export const POOL: Person[] = ENTRIES.map(({ n, g }) => ({ n, g }));
 
 export const keyOf = (p: Person) => `${p.n}|${p.g}`;
 export const labelOf = (p: Person) => (p.g ? `${p.n}（${p.g}）` : p.n);

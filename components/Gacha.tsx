@@ -181,7 +181,7 @@ export default function Gacha() {
             <i /><b />
           </button>
         )}
-        <p className="msg" aria-live="polite">{slow ? 'カプセルを準備中…（AIがヒントを調べています）' : msg}</p>
+        <p className="msg" aria-live="polite">{slow ? 'カプセルを準備中…' : msg}</p>
         {phase === 'spinning' && slow && <div className="loader"><span /></div>}
         <p className="cnt">
           {me ? `今日のあなた：${me}回目` : ''}
@@ -269,6 +269,8 @@ export default function Gacha() {
             )}
           </>
         )}
+
+        {phase === 'result' && <p className="sub">ヒントは試作用に作成したデータです。内容に誤りがあればお知らせください。</p>}
 
         {share && (
           <div className="share">

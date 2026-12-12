@@ -35,12 +35,12 @@ export default function Admin() {
     else setErr('合言葉がちがいます');
   }
 
-  async function act(action: 'add' | 'remove' | 'clear', key: string) {
+  async function act(action: 'add' | 'remove', key: string) {
     const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, key }) });
     if (!r.ok) return setNote('操作に失敗しました');
     const d = await r.json();
     if (st) setSt({ ...st, contracted: d.contracted });
-    setNote(action === 'clear' ? `${label(key)} のヒントを次回作り直します` : '');
+    setNote('');
   }
 
   const con = useMemo(() => new Set(st?.contracted ?? []), [st]);
@@ -87,7 +87,6 @@ export default function Admin() {
             <div className="it" key={key}>
               <span>{label(key)}</span>
               <div className="row">
-                <button className="btn" onClick={() => act('clear', key)}>ヒント作り直し</button>
                 <button className="btn" onClick={() => act('remove', key)}>外す</button>
               </div>
             </div>
@@ -102,7 +101,6 @@ export default function Admin() {
             <div className="it" key={key}>
               <span>{label(key)}</span>
               <div className="row">
-                <button className="btn" onClick={() => act('clear', key)}>ヒント作り直し</button>
                 {con.has(key) ? (
                   <button className="btn" onClick={() => act('remove', key)}>外す</button>
                 ) : (

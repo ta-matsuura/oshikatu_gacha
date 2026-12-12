@@ -3,7 +3,6 @@ import { ADMIN_COOKIE, adminToken, sha } from '@/lib/auth';
 import { CONTRACT_SET, contracted, findPerson, POOL } from '@/lib/pool';
 import { kvGet, kvSadd, kvSrem } from '@/lib/redis';
 import { countKey } from '@/lib/date';
-import { clearHints } from '@/lib/gen';
 
 async function isAdmin(req: NextRequest) {
   const t = await adminToken();
@@ -33,6 +32,5 @@ export async function POST(req: NextRequest) {
   if (!p) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   if (b.action === 'add') await kvSadd(CONTRACT_SET, String(b.key));
   else if (b.action === 'remove') await kvSrem(CONTRACT_SET, String(b.key));
-  else if (b.action === 'clear') await clearHints(p);
   return NextResponse.json({ ok: true, contracted: [...(await contracted())] });
 }
