@@ -1,3 +1,5 @@
+import { env } from './env';
+
 export const SITE_COOKIE = 'og_pass';
 export const ADMIN_COOKIE = 'og_admin';
 
@@ -7,11 +9,11 @@ export async function sha(text: string): Promise<string> {
 }
 
 export async function siteToken(): Promise<string | null> {
-  const p = process.env.SITE_PASSCODE;
+  const p = env('SITE_PASSCODE');
   return p ? sha('site:' + p) : null;
 }
 
 export async function adminToken(): Promise<string | null> {
-  const p = process.env.ADMIN_PASSCODE;
+  const p = env('ADMIN_PASSCODE');
   return p ? sha('admin:' + p) : null;
 }

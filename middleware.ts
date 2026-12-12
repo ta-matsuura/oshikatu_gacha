@@ -20,5 +20,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/|favicon|icon|gate|api/gate|api/og|s/|robots.txt).*)'],
+  matcher: ['/((?!_next/|favicon|icon|gate|api/gate|api/og|api/health|s/|robots.txt).*)'],
 };
