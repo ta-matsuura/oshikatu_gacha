@@ -259,7 +259,7 @@ export default function Gacha() {
               )}
               <strong>もっと知りたくなったら</strong>
               <div className="row">
-                <a className="btn primary" href={agentiUrl(cur.person.n)} target="_blank" rel="noopener noreferrer">もっと知る</a>
+                <a className="btn primary" href={agentiUrl(cur.person.g ? `${cur.person.n} ${cur.person.g}` : cur.person.n)} target="_blank" rel="noopener noreferrer">もっと知る</a>
                 <a className="btn" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(cur.person.label + ' 公式')}`} target="_blank" rel="noopener noreferrer">YouTubeで探す</a>
                 <a className="btn" href={`https://open.spotify.com/search/${encodeURIComponent(cur.person.g || cur.person.n)}`} target="_blank" rel="noopener noreferrer">Spotifyで探す</a>
               </div>
