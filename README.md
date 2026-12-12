@@ -27,8 +27,17 @@
 | --- | --- |
 | `SITE_PASSCODE` | サイトの合言葉 |
 | `ADMIN_PASSCODE` | 管理画面の合言葉 |
-| `NEXT_PUBLIC_SITE_URL` | 公開URL（例 `https://oshikatu-gacha.vercel.app`） |
-| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Upstash Redis（Vercel の Storage から追加すると自動で入る） |
+| `NEXT_PUBLIC_SITE_URL` | 公開URL（省略可。省略時はアクセスされたURLを使う） |
+| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Upstash Redis の REST URL とトークン（本番では必須） |
+
+## Cloudflare へのデプロイ
+
+Cloudflare Workers（OpenNext）で動かします。設定は `wrangler.jsonc` と `open-next.config.ts` です。
+
+- ビルドコマンド: `npx opennextjs-cloudflare build`
+- デプロイコマンド: `npx opennextjs-cloudflare deploy`
+- 環境変数は Cloudflare のダッシュボードの「設定」→「変数とシークレット」に登録します
+- 手元で Cloudflare と同じ環境を試すときは `.dev.vars` に環境変数を書いて `npm run preview`
 
 ## ローカルで動かす
 

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { loadShare, siteUrl } from '@/lib/share';
 
 type P = { params: Promise<{ id: string }> };
@@ -8,7 +9,9 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { id } = await params;
   const s = await loadShare(id);
   const title = s?.type === 'result' ? `推しガチャで「${s.label}」に出会った` : 'この人だれかわかる？｜推しガチャ';
-  const img = `${siteUrl()}/api/og/${id}`;
+  const h = await headers();
+  const host = h.get('x-forwarded-host') || h.get('host');
+  const img = `${siteUrl(host ? `https://${host}` : undefined)}/api/og/${id}`;
   return {
     title,
     description: '3つのヒントで人物を当てる、推し活ガチャ',
